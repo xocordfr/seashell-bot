@@ -3,14 +3,19 @@ const Discord = require('discord.js');
 const { initializeApp, cert } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
 
-// Load service account key
+// Load service account (works locally AND on Railway)
 let serviceAccount;
 try {
-  serviceAccount = require('./serviceAccountKey.json');
+  if (process.env.FIREBASE_KEY) {
+    // Railway: Reads from Environment Variable (base64 encoded)
+    serviceAccount = JSON.parse(Buffer.from(process.env.FIREBASE_KEY, 'base64').toString('utf8'));
+  } else {
+    // Local testing: Reads from file
+    serviceAccount = require('./serviceAccountKey.json');
+  }
   console.log('✅ Loaded service account key');
 } catch (error) {
-  console.error('❌ ERROR: Could not find serviceAccountKey.json');
-  console.error('Make sure the file is in the same folder as bot.js');
+  console.error('❌ Could not load Firebase credentials');
   process.exit(1);
 }
 
